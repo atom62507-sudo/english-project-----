@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero">
+    <h2>Добро пожаловать в программу изучения английского языка!</h2>
+    <p>Здесь вы можете улучшить свои знания английского языка с помощью различных упражнений.</p>
+    
+    {% if not session.user_id %}
+        <div class="cta-buttons">
+            <a href="{{ url_for('register') }}" class="btn">Регистрация</a>
+            <a href="{{ url_for('login') }}" class="btn btn-secondary">Вход</a>
+        </div>
+    {% else %}
+        <div class="cta-buttons">
+            <a href="{{ url_for('exercises') }}" class="btn">Начать упражнения</a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Мой прогресс</a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="features">
+    <h3>Наши особенности:</h3>
+    <ul>
+        <li>Разнообразные упражнения для изучения английского</li>
+        <li>Отслеживание вашего прогресса</li>
+        <li>Персонализированные рекомендации</li>
+        <li>Удобный интерфейс для обучения</li>
+    </ul>
+</div>
+{% endblock %}

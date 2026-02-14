@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Упражнения</h2>
+
+<div class="exercises-container">
+    {% for exercise in exercises %}
+        <div class="exercise-card {{ exercise[1] }}">
+            {% if exercise[1] == 'translate' %}
+                <h3>🔤 Перевод</h3>
+                <div class="exercise-content">
+                    <p class="exercise-question">{{ exercise[2] }}</p>
+                    <form method="POST" action="{{ url_for('check_answer') }}" class="exercise-form">
+                        <input type="hidden" name="exercise_id" value="{{ exercise[0] }}">
+                        <div class="form-group">
+                            <label for="answer_{{ exercise[0] }}">Ваш перевод:</label>
+                            <input type="text" id="answer_{{ exercise[0] }}" name="answer" required
+                                   placeholder="Введите перевод..." autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-success">Проверить</button>
+                    </form>
+                </div>
+            
+            {% elif exercise[1] == 'choice' %}
+                <h3>✅ Выбор правильного варианта</h3>
+                <div class="exercise-content">
+                    <p class="exercise-question">{{ exercise[2] }}</p>
+                    <form method="POST" action="{{ url_for('check_answer') }}" class="exercise-form">
+                        <input type="hidden" name="exercise_id" value="{{ exercise[0] }}">
+                        <div class="options-container">
+                            {% set options = exercise[3].split(',') %}
+                            {% for option in options %}
+                                <div class="radio-group">
+                                    <input type="radio" id="option_{{ exercise[0] }}_{{ loop.index }}"
+                                           name="answer" value="{{ option }}" required>
+                                    <label for="option_{{ exercise[0] }}_{{ loop.index }}">{{ option }}</label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-warning">Проверить</button>
+                    </form>
+                </div>
+            
+            {% elif exercise[1] == 'fill' %}
+                <h3>📝 Заполнение пропусков</h3>
+                <div class="exercise-content">
+                    <p class="exercise-question">{{ exercise[2] }}</p>
+                    <form method="POST" action="{{ url_for('check_answer') }}" class="exercise-form">
+                        <input type="hidden" name="exercise_id" value="{{ exercise[0] }}">
+                        <div class="form-group">
+                            <label for="answer_{{ exercise[0] }}">Пропущенное слово:</label>
+                            <input type="text" id="answer_{{ exercise[0] }}" name="answer" required
+                                   placeholder="Введите слово..." autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-secondary">Проверить</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+
+<div class="exercise-actions">
+    <a href="{{ url_for('exercises') }}" class="btn">🔄 Другие упражнения</a>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">📊 Мой прогресс</a>
+</div>
+{% endblock %}

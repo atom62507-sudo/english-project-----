@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="result-container">
+    {% if is_correct %}
+        <div class="result-success">
+            <h2>Правильно! 🎉</h2>
+            <p>Отличная работа!</p>
+        </div>
+    {% else %}
+        <div class="result-error">
+            <h2>Неправильно 😔</h2>
+            <p>Правильный ответ: <strong>{{ correct_answer }}</strong></p>
+        </div>
+    {% endif %}
+    
+    <div class="result-actions">
+        <a href="{{ next_url }}" class="btn">Продолжить</a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Мой прогресс</a>
+    </div>
+</div>
+{% endblock %}

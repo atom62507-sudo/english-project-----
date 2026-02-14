@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>📊 Панель управления</h2>
+
+<div class="dashboard-header">
+    <div class="user-info">
+        <h3>Привет, {{ username }}! 👋</h3>
+        <div class="language-switcher">
+            <form method="POST" action="{{ url_for('switch_language') }}" class="language-form">
+                <label for="language_pair">Текущий язык:</label>
+                <select id="language_pair" name="language_pair" onchange="this.form.submit()">
+                    <option value="en-ru" {% if language_pair == 'en-ru' %}selected{% endif %}>Английский → Русский</option>
+                    <option value="ru-en" {% if language_pair == 'ru-en' %}selected{% endif %}>Русский → Английский</option>
+                </select>
+            </form>
+        </div>
+    </div>
+    
+    <div class="user-stats">
+        <div class="stat-badge">
+            <span class="stat-label">Очки</span>
+            <span class="stat-value">{{ points }}</span>
+        </div>
+        <div class="stat-badge">
+            <span class="stat-label">Уровень</span>
+            <span class="stat-value">{{ level }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-stats">
+    <h3>📈 Статистика прогресса</h3>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h4>Всего упражнений</h4>
+            <p class="stat-number">{{ total }}</p>
+            <div class="stat-icon">📝</div>
+        </div>
+        <div class="stat-card">
+            <h4>Правильных ответов</h4>
+            <p class="stat-number">{{ correct }}</p>
+            <div class="stat-icon">✅</div>
+        </div>
+        <div class="stat-card">
+            <h4>Процент успеха</h4>
+            <p class="stat-number">
+                {% if total > 0 %}
+                    {{ "%.1f"|format((correct/total)*100) }}%
+                {% else %}
+                    0%
+                {% endif %}
+            </p>
+            <div class="stat-icon">
+                {% if total > 0 %}
+                    {% set percentage = (correct/total)*100 %}
+                    {% if percentage >= 80 %}🏆{% elif percentage >= 50 %}👍{% else %}💪{% endif %}
+                {% else %}
+                    💭
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if exercise_stats %}
+<div class="exercise-stats">
+    <h3>🎯 Прогресс по типам упражнений</h3>
+    <div class="stats-grid">
+        {% for stat in exercise_stats %}
+        <div class="stat-card">
+            <h4>
+                {% if stat[0] == 'translate' %}🔤 Перевод
+                {% elif stat[0] == 'choice' %}✅ Выбор
+                {% elif stat[0] == 'fill' %}📝 Заполнение
+                {% else %}{{ stat[0] }}
+                {% endif %}
+            </h4>
+            <p class="stat-number">{{ stat[2] }}/{{ stat[1] }}</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {% if stat[1] > 0 %}{{ (stat[2]/stat[1])*100 }}%{% else %}0%{% endif %};"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if recent_activity %}
+<div class="recent-activity">
+    <h3>⏰ Недавняя активность</h3>
+    <div class="activity-list">
+        {% for activity in recent_activity %}
+        <div class="activity-item {% if activity[0] %}correct{% else %}incorrect{% endif %}">
+            <span class="activity-status">
+                {% if activity[0] %}✅{% else %}❌{% endif %}
+            </span>
+            <span class="activity-question">{{ activity[2][:50] }}{% if activity[2]|length > 50 %}...{% endif %}</span>
+            <span class="activity-time">{{ activity[1] }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="dashboard-actions">
+    <h3>🚀 Действия</h3>
+    <div class="action-buttons">
+        <a href="{{ url_for('exercises') }}" class="btn">📖 Начать упражнения</a>
+        <a href="{{ url_for('matching') }}" class="btn btn-success">🔄 Сопоставление слов</a>
+        <a href="{{ url_for('game') }}" class="btn btn-warning">🎮 Игровой режим</a>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">🏠 На главную</a>
+    </div>
+</div>
+{% endblock %}

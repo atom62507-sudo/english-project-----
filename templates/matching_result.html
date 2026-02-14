@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="result-container matching-result">
+    <h2>🏆 Результаты сопоставления</h2>
+    
+    <div class="result-summary">
+        <div class="result-score">
+            <h3>Ваш результат</h3>
+            <div class="score-number">{{ points_earned }} ⭐</div>
+            <p>очков заработано</p>
+        </div>
+        
+        <div class="result-stats">
+            <div class="stat-item">
+                <span class="stat-label">Правильных ответов:</span>
+                <span class="stat-value">{{ results|selectattr('is_correct')|list|length }} из {{ results|length }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Точность:</span>
+                <span class="stat-value">
+                    {% if results|length > 0 %}
+                        {{ "%.0f"|format((results|selectattr('is_correct')|list|length / results|length) * 100) }}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="detailed-results">
+        <h3>Подробные результаты</h3>
+        {% for result in results %}
+        <div class="result-item {% if result.is_correct %}correct{% else %}incorrect{% endif %}">
+            <div class="result-question">
+                <span class="result-status">
+                    {% if result.is_correct %}✅{% else %}❌{% endif %}
+                </span>
+                <span>{{ result.question }}</span>
+            </div>
+            <div class="result-answer">
+                {% if result.is_correct %}
+                    <span class="correct-answer">Ваш ответ: {{ result.user_answer }}</span>
+                {% else %}
+                    <span class="incorrect-answer">Ваш ответ: {{ result.user_answer }}</span>
+                    <span class="correct-answer">Правильный ответ: {{ result.correct_answer }}</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="result-actions">
+        <a href="{{ next_url }}" class="btn btn-success">🔄 Повторить упражнение</a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">📊 Мой прогресс</a>
+    </div>
+</div>
+{% endblock %}

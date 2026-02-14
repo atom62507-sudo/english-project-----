@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="game-container">
+    <h2>🎮 Игровой режим</h2>
+    <p class="game-description">Ответьте на все вопросы и заработайте максимальное количество очков!</p>
+    
+    <div class="game-info">
+        <div class="timer">⏱️ Время: <span id="timer">00:00</span></div>
+        <div class="points">⭐ Очки за правильный ответ: 20</div>
+    </div>
+    
+    <form method="POST" action="{{ url_for('check_game_answer') }}" class="game-form">
+        {% for exercise in exercises %}
+        <div class="exercise-card {{ exercise[1] }}">
+            <div class="exercise-header">
+                <span class="exercise-number">Вопрос {{ loop.index }} из {{ exercises|length }}</span>
+                {% if exercise[1] == 'translate' %}
+                    <span class="exercise-type">🔤 Перевод</span>
+                {% elif exercise[1] == 'choice' %}
+                    <span class="exercise-type">✅ Выбор</span>
+                {% elif exercise[1] == 'fill' %}
+                    <span class="exercise-type">📝 Заполнение</span>
+                {% endif %}
+            </div>
+            
+            <div class="exercise-content">
+                            <p class="exercise-question">{{ exercise[2] }}</p>
+                            
+                            <input type="hidden" name="exercise_id_{{ exercise[0] }}" value="{{ exercise[0] }}">
+                            
+                            {% if exercise[1] == 'translate' %}
+                                <div class="form-group">
+                                    <input type="text" name="answer_{{ exercise[0] }}" placeholder="Введите перевод..." autocomplete="off" required>
+                                </div>
+                            
+                            {% elif exercise[1] == 'choice' %}
+                                                <div class="options-container">
+                                                    {% set options = exercise[3].split(',') %}
+                                                    {% for option in options %}
+                                                        <div class="radio-group">
+                                                            <input type="radio" id="option_{{ exercise[0] }}_{{ loop.index }}"
+                                                                   name="answer_{{ exercise[0] }}" value="{{ option }}" required>
+                                                            <label for="option_{{ exercise[0] }}_{{ loop.index }}">{{ option }}</label>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                            
+                            {% elif exercise[1] == 'fill' %}
+                                <div class="form-group">
+                                    <input type="text" name="answer_{{ exercise[0] }}" placeholder="Введите слово..." autocomplete="off" required>
+                                </div>
+                            {% endif %}
+                        </div>
+        </div>
+        {% endfor %}
+        
+        <div class="game-actions">
+            <button type="submit" class="btn btn-success">🏁 Завершить игру</button>
+            <a href="{{ url_for('game') }}" class="btn btn-secondary">🔄 Новая игра</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Таймер игры
+    let seconds = 0;
+    let minutes = 0;
+    let timerInterval;
+    
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            seconds++;
+            if (seconds >= 60) {
+                minutes++;
+                seconds = 0;
+            }
+            
+            const formattedTime = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timer').textContent = formattedTime;
+        }, 1000);
+    }
+    
+    // Начинаем таймер при загрузке страницы
+    window.onload = startTimer;
+    
+    // Останавливаем таймер при отправке формы
+    document.querySelector('.game-form').addEventListener('submit', () => {
+        clearInterval(timerInterval);
+    });
+</script>
+{% endblock %}
